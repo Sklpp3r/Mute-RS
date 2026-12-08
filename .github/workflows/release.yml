@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  EXE_NAME: MuteRS.exe
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "target/release/$env:EXE_NAME" "dist/$env:EXE_NAME"
+          $hash = (Get-FileHash "dist/$env:EXE_NAME" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $env:EXE_NAME" | Out-File -Encoding ascii "dist/$env:EXE_NAME.sha256"
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/${{ env.EXE_NAME }}
+            dist/${{ env.EXE_NAME }}.sha256
+          generate_release_notes: true
+          body: |
+            [![Download .exe](https://img.shields.io/badge/Download-.exe-2ea44f?style=for-the-badge)](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${{ env.EXE_NAME }})
+
+            Portable, no installer. Windows 10/11.

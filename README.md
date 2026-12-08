@@ -1,6 +1,6 @@
 # Mute RS
 
-A lightweight Windows tool that mutes or lowers the volume of the active game or app with one hotkey.
+A lightweight Windows tool I made to mute or lower the volume of the active game or app with one hotkey.
 
 ![Mute RS](assets/screenshot.png)
 
@@ -8,9 +8,9 @@ A lightweight Windows tool that mutes or lowers the volume of the active game or
 
 [![Download .exe](https://img.shields.io/badge/Download-.exe-2ea44f?style=for-the-badge)](https://github.com/Sklpp3r/Mute-RS/releases/latest/download/MuteRS.exe)
 
-A single portable `.exe`. No installer. Older versions are on the [Releases](https://github.com/Sklpp3r/Mute-RS/releases) page.
+It's a single portable `.exe`, no installer. You can find older versions on the [Releases](https://github.com/Sklpp3r/Mute-RS/releases) page.
 
-Windows SmartScreen may show an "unknown publisher" warning because the exe is not code-signed. Click **More info**, then **Run anyway**.
+The exe isn't code-signed, so Windows SmartScreen may show an "unknown publisher" warning. Click **More info**, then **Run anyway**.
 
 ## Usage
 
@@ -20,13 +20,13 @@ Windows SmartScreen may show an "unknown publisher" warning because the exe is n
 
 ## How it works
 
-Mute RS uses the same per-app volume control as the Windows Volume Mixer (`ISimpleAudioVolume`). The hotkey is registered with `RegisterHotKey`, and the active app is found with `GetForegroundWindow`.
+I built Mute RS on the same per-app volume control that the Windows Volume Mixer uses (`ISimpleAudioVolume`). The hotkey is registered with `RegisterHotKey`, and the active app is found with `GetForegroundWindow`.
 
-It does not inject code or DLLs, does not open or read game processes or memory, does not change game files, and does not send keyboard or mouse input.
+It doesn't inject code or DLLs, doesn't open or read game processes or memory, doesn't change game files, and doesn't send keyboard or mouse input.
 
 ## Disclaimer
 
-Because Mute RS only uses standard Windows audio settings, there is no known reason for an anti-cheat to flag it. Still, no third-party tool can be guaranteed safe with every anti-cheat. Use it at your own risk. The author is not responsible for bans or any other action taken on your accounts.
+Mute RS only uses standard Windows audio settings, so I don't know of any reason an anti-cheat would flag it. Still, I can't guarantee that any third-party tool is safe with every anti-cheat. Use it at your own risk. I'm not responsible for bans or any other action taken on your accounts.
 
 ## License
 

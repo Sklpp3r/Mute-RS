@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use crate::hotkey::Hotkey;
 
-pub const LEVELS: [u8; 10] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+pub const LEVELS: [u8; 5] = [0, 5, 10, 25, 50];
 
 #[derive(Clone, Copy, Default)]
 pub struct Settings {

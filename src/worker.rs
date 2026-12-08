@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Sklpp3r — https://github.com/Sklpp3r
 // Licensed under the MIT License
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread::JoinHandle;
@@ -162,7 +162,8 @@ struct Entry {
     key: String,
     name: String,
     level: u8,
-    original: f32,
+    originals: HashMap<String, f32>,
+    fallback: f32,
     active: bool,
     seen: HashSet<String>,
     pids: Vec<u32>,
@@ -185,7 +186,23 @@ impl Entry {
         if self.level == 0 {
             session.set_muted(false);
         } else {
-            session.set_volume(self.original);
+            let volume = self
+                .originals
+                .get(&session.instance)
+                .copied()
+                .unwrap_or(self.fallback);
+            session.set_volume(volume);
+        }
+    }
+
+    fn remember(&mut self, session: &Session) {
+        if self.level == 0 || self.originals.contains_key(&session.instance) {
+            return;
+        }
+        if let Some(volume) = session.volume()
+            && (volume - self.target()).abs() >= VOLUME_TOLERANCE
+        {
+            self.originals.insert(session.instance.clone(), volume);
         }
     }
 
@@ -368,6 +385,7 @@ impl State {
                 let entry = &mut self.entries[index];
                 entry.active = true;
                 for session in &matching {
+                    entry.remember(session);
                     entry.apply(session);
                 }
                 entry.seen = instances(&matching);
@@ -381,7 +399,11 @@ impl State {
         } else {
             window.title
         };
-        let original = matching[0].volume().unwrap_or(1.0);
+        let originals: HashMap<String, f32> = matching
+            .iter()
+            .filter_map(|s| Some((s.instance.clone(), s.volume()?)))
+            .collect();
+        let loudest = originals.values().copied().fold(0.0_f32, f32::max);
 
         if self.level == 0 && matching.iter().all(|s| s.is_muted()) {
             for session in &matching {
@@ -390,7 +412,7 @@ impl State {
             self.status = format!("Unmuted {name}.");
             return self.after_change();
         }
-        if self.level > 0 && original <= f32::from(self.level) / 100.0 + VOLUME_TOLERANCE {
+        if self.level > 0 && loudest <= f32::from(self.level) / 100.0 + VOLUME_TOLERANCE {
             self.status = format!("{name} is already at {}% or lower.", self.level);
             return self.after_change();
         }
@@ -401,7 +423,8 @@ impl State {
             key,
             name,
             level: self.level,
-            original,
+            originals,
+            fallback: loudest,
             active: true,
         };
         for session in &matching {
@@ -485,13 +508,19 @@ impl State {
                 return false;
             }
 
-            for session in matching
+            let fresh: Vec<&Session> = matching
                 .iter()
+                .copied()
                 .filter(|s| !entry.seen.contains(&s.instance))
-            {
+                .collect();
+            for session in fresh {
+                entry.remember(session);
                 entry.apply(session);
             }
             entry.seen = instances(&matching);
+            if !matching.is_empty() {
+                entry.originals.retain(|id, _| entry.seen.contains(id));
+            }
             true
         });
 
